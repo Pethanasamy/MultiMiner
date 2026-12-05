@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o MultiMiner.zip -d proj
+      - run: unzip -o "MultiMiner (1).zip" -d proj
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,6 +26,7 @@ jobs:
           cmake --build libuv/build -j"$(nproc)"
 
           git clone --depth 1 --branch v6.27.0 https://github.com/xmrig/xmrig
+          sed -i "s/set(EXTRA_LIBS pthread rt dl log)/set(EXTRA_LIBS dl log)/" xmrig/CMakeLists.txt
           cmake -S xmrig -B xmrig/build $ANDROID_ARGS \
             -DUV_INCLUDE_DIR="$PWD/libuv/include" \
             -DUV_LIBRARY="$PWD/libuv/build/libuv.a" \
@@ -34,7 +35,7 @@ jobs:
 
           OUT=proj/app/src/main/jniLibs/arm64-v8a
           mkdir -p "$OUT"
-          cp xmrig/build/xmrig "$OUT/libxmrig.so"
+          cp xmrig/build/xmrig-notls "$OUT/libxmrig.so"
           "$NDK"/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip "$OUT/libxmrig.so"
       - run: gradle assembleDebug --no-daemon
         working-directory: proj
